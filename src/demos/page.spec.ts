@@ -33,11 +33,11 @@ describe('Bars', () => {
     const bars = new Bars();
     // jsdom has no fine pointer, like a phone, so only forcing the bars on draws them
     bars.attachMarked(root);
-    expect(root.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(root.firstElementChild?.nextElementSibling?.classList).toContain('overlay-scrollbar-frame');
+    expect(root.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(root.firstElementChild?.nextElementSibling?.classList).toContain('osb-frame');
 
     bars.destroy();
-    expect(root.querySelector('.overlay-scrollbar-frame')).toBeNull();
+    expect(root.querySelector('.osb-frame')).toBeNull();
     // Destroying again does nothing
     expect(() => bars.destroy()).not.toThrow();
     root.remove();

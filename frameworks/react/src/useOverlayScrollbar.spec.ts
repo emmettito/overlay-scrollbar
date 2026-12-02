@@ -38,7 +38,7 @@ describe('useOverlayScrollbar', () => {
 
   it('draws the bars on the element once mounted', async () => {
     await render({ force: true });
-    expect(frame()?.classList).toContain('overlay-scrollbar-frame');
+    expect(frame()?.classList).toContain('osb-frame');
   });
 
   it("keeps the same bars when re-rendered with options that haven't changed", async () => {
@@ -58,22 +58,22 @@ describe('useOverlayScrollbar', () => {
   it('draws them again when the options change', async () => {
     await render({ force: true });
     await render({ force: true, autoHide: false });
-    expect(container.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(frame()?.classList).toContain('overlay-scrollbar-always');
+    expect(container.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(frame()?.classList).toContain('osb-always');
   });
 
   it('draws the bars on an element rendered later, e.g. under a condition', async () => {
     await render({ force: true }, false);
-    expect(container.querySelector('.overlay-scrollbar-frame')).toBeNull();
+    expect(container.querySelector('.osb-frame')).toBeNull();
     await render({ force: true }, true);
-    expect(frame()?.classList).toContain('overlay-scrollbar-frame');
+    expect(frame()?.classList).toContain('osb-frame');
   });
 
   it('removes the bars when unmounted', async () => {
     await render({ force: true });
     const element = list();
     await act(() => root.render(null));
-    expect(element.classList).not.toContain('overlay-scrollbar-host');
-    expect(container.querySelector('.overlay-scrollbar-frame')).toBeNull();
+    expect(element.classList).not.toContain('osb-host');
+    expect(container.querySelector('.osb-frame')).toBeNull();
   });
 });

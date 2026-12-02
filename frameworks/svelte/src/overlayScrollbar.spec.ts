@@ -24,7 +24,7 @@ describe('overlayScrollbar', () => {
   });
 
   it('draws the bars on its element', () => {
-    expect(frame()?.classList).toContain('overlay-scrollbar-frame');
+    expect(frame()?.classList).toContain('osb-frame');
   });
 
   it("keeps the same bars when updated with options that haven't changed", () => {
@@ -42,13 +42,13 @@ describe('overlayScrollbar', () => {
 
   it('draws them again with new options', () => {
     action.update?.({ force: true, autoHide: false });
-    expect(document.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(frame()?.classList).toContain('overlay-scrollbar-always');
+    expect(document.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(frame()?.classList).toContain('osb-always');
   });
 
   it('removes the bars when destroyed', () => {
     action.destroy?.();
-    expect(element.classList).not.toContain('overlay-scrollbar-host');
+    expect(element.classList).not.toContain('osb-host');
     expect(frame()).toBeNull();
   });
 });

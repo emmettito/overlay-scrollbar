@@ -4,14 +4,14 @@
  * when they're turned back on and doesn't animate.
  */
 export function withoutTransitions(element: HTMLElement, change: () => void): void {
-  element.classList.add('overlay-scrollbar-no-transition');
+  element.classList.add('osb-no-transition');
   change();
   if (batched) {
     batched.push(element);
     return;
   }
   void element.offsetWidth;
-  element.classList.remove('overlay-scrollbar-no-transition');
+  element.classList.remove('osb-no-transition');
 }
 
 // The elements whose transitions are off until the batch running ends
@@ -35,7 +35,7 @@ export function batchWithoutTransitions(changes: () => void): void {
     batched = undefined;
     if (elements.length) {
       void elements[0].offsetWidth;
-      elements.forEach(element => element.classList.remove('overlay-scrollbar-no-transition'));
+      elements.forEach(element => element.classList.remove('osb-no-transition'));
     }
   }
 }

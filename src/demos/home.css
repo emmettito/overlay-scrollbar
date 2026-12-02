@@ -51,7 +51,7 @@
 .rainbow .scroller > div {
   height: 160%;
 }
-.rainbow .overlay-scrollbar-bar::before {
+.rainbow .osb-bar::before {
   background-color: var(--osb-track-color);
 }
 .rainbow .red {

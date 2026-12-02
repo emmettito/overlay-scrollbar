@@ -53,7 +53,7 @@ describe('overlay scrollbars in a real browser', () => {
     };
   };
   const thumbColor = (host: HTMLElement): string =>
-    getComputedStyle(part(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb')).backgroundColor;
+    getComputedStyle(part(host, '.osb-bar-y .osb-thumb')).backgroundColor;
 
   afterEach(() => {
     refs.splice(0).forEach(ref => ref.destroy());
@@ -88,7 +88,7 @@ describe('overlay scrollbars in a real browser', () => {
       host.scrollTop = top;
       await frames();
       const box = host.getBoundingClientRect();
-      const bar = rect(host, '.overlay-scrollbar-bar-y');
+      const bar = rect(host, '.osb-bar-y');
       expect(bar.right).toBeCloseTo(box.right, 0);
       expect(bar.top).toBeCloseTo(box.top + 3, 0);
       expect(bar.bottom).toBeCloseTo(box.bottom - 3, 0);
@@ -98,34 +98,34 @@ describe('overlay scrollbars in a real browser', () => {
   it('sizes the thumb to the visible part of the content, and moves it from end to end of the track', async () => {
     const host = attach(tall);
     await frames();
-    const track = rect(host, '.overlay-scrollbar-bar-y');
-    let thumb = rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb');
+    const track = rect(host, '.osb-bar-y');
+    let thumb = rect(host, '.osb-bar-y .osb-thumb');
     expect(thumb.height).toBeCloseTo((track.height * host.clientHeight) / host.scrollHeight, 0);
     expect(thumb.top).toBeCloseTo(track.top, 0);
 
     host.scrollTop = (host.scrollHeight - host.clientHeight) / 2;
     await frames();
-    thumb = rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb');
+    thumb = rect(host, '.osb-bar-y .osb-thumb');
     expect(thumb.top - track.top).toBeCloseTo((track.height - thumb.height) / 2, 0);
 
     host.scrollTop = host.scrollHeight;
     await frames();
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').bottom).toBeCloseTo(track.bottom, 0);
+    expect(rect(host, '.osb-bar-y .osb-thumb').bottom).toBeCloseTo(track.bottom, 0);
   });
 
   it('mirrors right to left: the vertical bar on the left, the horizontal thumb starting on the right', async () => {
     const host = attach(tallAndWide, 'direction: rtl');
     await frames();
     const box = host.getBoundingClientRect();
-    expect(rect(host, '.overlay-scrollbar-bar-y').left).toBeCloseTo(box.left, 0);
-    const track = rect(host, '.overlay-scrollbar-bar-x');
-    expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').right).toBeCloseTo(track.right, 0);
+    expect(rect(host, '.osb-bar-y').left).toBeCloseTo(box.left, 0);
+    const track = rect(host, '.osb-bar-x');
+    expect(rect(host, '.osb-bar-x .osb-thumb').right).toBeCloseTo(track.right, 0);
 
     // scrollLeft runs from 0 down to minus the range in RTL
     host.scrollLeft = -host.scrollWidth;
     await frames();
     expect(host.scrollLeft).toBeLessThan(0);
-    expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').left).toBeCloseTo(track.left, 0);
+    expect(rect(host, '.osb-bar-x .osb-thumb').left).toBeCloseTo(track.left, 0);
   });
 
   it('follows a change of direction', async () => {
@@ -134,9 +134,9 @@ describe('overlay scrollbars in a real browser', () => {
     host.dir = 'rtl';
     await frames();
     const box = host.getBoundingClientRect();
-    expect(rect(host, '.overlay-scrollbar-bar-y').left).toBeCloseTo(box.left, 0);
-    const track = rect(host, '.overlay-scrollbar-bar-x');
-    expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').right).toBeCloseTo(track.right, 0);
+    expect(rect(host, '.osb-bar-y').left).toBeCloseTo(box.left, 0);
+    const track = rect(host, '.osb-bar-x');
+    expect(rect(host, '.osb-bar-x .osb-thumb').right).toBeCloseTo(track.right, 0);
   });
 
   describe('in vertical text', () => {
@@ -155,10 +155,10 @@ describe('overlay scrollbars in a real browser', () => {
         const host = attach(tallAndWide, `writing-mode: ${writingMode}; direction: ${direction}`);
         await frames();
         const box = host.getBoundingClientRect();
-        const trackX = rect(host, '.overlay-scrollbar-bar-x');
-        const trackY = rect(host, '.overlay-scrollbar-bar-y');
-        const thumbX = (): DOMRect => rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb');
-        const thumbY = (): DOMRect => rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb');
+        const trackX = rect(host, '.osb-bar-x');
+        const trackY = rect(host, '.osb-bar-y');
+        const thumbX = (): DOMRect => rect(host, '.osb-bar-x .osb-thumb');
+        const thumbY = (): DOMRect => rect(host, '.osb-bar-y .osb-thumb');
         expect(trackY.right).toBeCloseTo(box.right, 0);
         expect(trackX.bottom).toBeCloseTo(box.bottom, 0);
         expect(fromRight ? thumbX().right : thumbX().left).toBeCloseTo(fromRight ? trackX.right : trackX.left, 0);
@@ -179,16 +179,16 @@ describe('overlay scrollbars in a real browser', () => {
       host.style.writingMode = 'vertical-rl';
       (host.nextElementSibling as HTMLElement).dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
       await frames();
-      const track = rect(host, '.overlay-scrollbar-bar-x');
-      expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').right).toBeCloseTo(track.right, 0);
+      const track = rect(host, '.osb-bar-x');
+      expect(rect(host, '.osb-bar-x .osb-thumb').right).toBeCloseTo(track.right, 0);
     });
 
     it('jumps to the spot option-clicked from the bottom, where each line runs upwards', async () => {
       const host = attach(tallAndWide, 'writing-mode: vertical-rl; direction: rtl');
       await frames();
-      const track = rect(host, '.overlay-scrollbar-bar-y');
+      const track = rect(host, '.osb-bar-y');
       // Near the top of the track: near the end of the content, which starts at the bottom
-      part(host, '.overlay-scrollbar-bar-y').dispatchEvent(
+      part(host, '.osb-bar-y').dispatchEvent(
         new PointerEvent('pointerdown', {
           bubbles: true,
           button: 0,
@@ -208,8 +208,8 @@ describe('overlay scrollbars in a real browser', () => {
       const host = attach(tallAndWide, 'writing-mode: horizontal-tb');
       await frames();
       const box = host.getBoundingClientRect();
-      expect(rect(host, '.overlay-scrollbar-bar-y').right).toBeCloseTo(box.right, 0);
-      expect(rect(host, '.overlay-scrollbar-bar-x').bottom).toBeCloseTo(box.bottom, 0);
+      expect(rect(host, '.osb-bar-y').right).toBeCloseTo(box.right, 0);
+      expect(rect(host, '.osb-bar-x').bottom).toBeCloseTo(box.bottom, 0);
     } finally {
       document.body.style.writingMode = '';
     }
@@ -219,35 +219,35 @@ describe('overlay scrollbars in a real browser', () => {
     const host = attach('<div style="height: 1000px"></div>');
     const content = host.firstElementChild as HTMLElement;
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(false);
+    expect(part(host, '.osb-bar-y').hidden).toBe(false);
 
     // The layer is as big as the scrollable area, so this only works because it's collapsed while measuring
     content.style.height = '100px';
     await frames();
     expect(host.scrollHeight).toBe(150);
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(true);
+    expect(part(host, '.osb-bar-y').hidden).toBe(true);
 
     content.style.height = '600px';
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(false);
+    expect(part(host, '.osb-bar-y').hidden).toBe(false);
   });
 
   it('measures again when a child added later makes the content scroll', async () => {
     const host = attach('<div style="height: 50px"></div>');
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(true);
+    expect(part(host, '.osb-bar-y').hidden).toBe(true);
 
     host.insertAdjacentHTML('afterbegin', '<div style="height: 600px"></div>');
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(false);
+    expect(part(host, '.osb-bar-y').hidden).toBe(false);
   });
 
   it('measures elements attached together, each correctly', async () => {
     const many = Array.from({ length: 30 }, (_, i) => attach(`<div style="height: ${300 + i * 50}px"></div>`));
     await frames();
     for (const host of many) {
-      const track = rect(host, '.overlay-scrollbar-bar-y');
-      expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').height).toBeCloseTo(
+      const track = rect(host, '.osb-bar-y');
+      expect(rect(host, '.osb-bar-y .osb-thumb').height).toBeCloseTo(
         Math.max(20, (track.height * host.clientHeight) / host.scrollHeight),
         0
       );
@@ -262,12 +262,9 @@ describe('overlay scrollbars in a real browser', () => {
     grandchild.style.height = '600px';
     host.scrollTop = 5;
     await frames();
-    const track = rect(host, '.overlay-scrollbar-bar-y');
+    const track = rect(host, '.osb-bar-y');
     expect(host.scrollHeight).toBe(600);
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').height).toBeCloseTo(
-      (track.height * 150) / 600,
-      0
-    );
+    expect(rect(host, '.osb-bar-y .osb-thumb').height).toBeCloseTo((track.height * 150) / 600, 0);
   });
 
   it("gives a nested element's bar the pointer where it overlaps its parent's", async () => {
@@ -278,14 +275,14 @@ describe('overlay scrollbars in a real browser', () => {
     // Both vertical bars run down the right edge, where the inner element is flush with the outer one
     const box = inner.getBoundingClientRect();
     const hit = document.elementFromPoint(box.right - 2, box.top + 60);
-    expect(hit?.closest('.overlay-scrollbar-frame')).toBe(inner.nextElementSibling);
+    expect(hit?.closest('.osb-frame')).toBe(inner.nextElementSibling);
   });
 
   it('shows instantly, at full opacity, on scrolling', async () => {
     const host = attach(tall);
     await frames();
     const opacity = new Promise<string>(resolve =>
-      host.addEventListener('scroll', () => resolve(getComputedStyle(part(host, '.overlay-scrollbar-bar-y')).opacity), {
+      host.addEventListener('scroll', () => resolve(getComputedStyle(part(host, '.osb-bar-y')).opacity), {
         once: true
       })
     );
@@ -296,35 +293,26 @@ describe('overlay scrollbars in a real browser', () => {
   it('leaves room in the corner for each other with autoHide off', async () => {
     const host = attach(tallAndWide, '', { autoHide: false });
     await frames();
-    expect(rect(host, '.overlay-scrollbar-bar-y').bottom).toBeLessThan(rect(host, '.overlay-scrollbar-bar-x').top);
-    expect(rect(host, '.overlay-scrollbar-bar-x').right).toBeLessThan(rect(host, '.overlay-scrollbar-bar-y').left);
+    expect(rect(host, '.osb-bar-y').bottom).toBeLessThan(rect(host, '.osb-bar-x').top);
+    expect(rect(host, '.osb-bar-x').right).toBeLessThan(rect(host, '.osb-bar-y').left);
 
     // The thumbs still reach the ends of their shorter tracks
     host.scrollTop = host.scrollHeight;
     host.scrollLeft = host.scrollWidth;
     await frames();
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').bottom).toBeCloseTo(
-      rect(host, '.overlay-scrollbar-bar-y').bottom,
-      0
-    );
-    expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').right).toBeCloseTo(
-      rect(host, '.overlay-scrollbar-bar-x').right,
-      0
-    );
+    expect(rect(host, '.osb-bar-y .osb-thumb').bottom).toBeCloseTo(rect(host, '.osb-bar-y').bottom, 0);
+    expect(rect(host, '.osb-bar-x .osb-thumb').right).toBeCloseTo(rect(host, '.osb-bar-x').right, 0);
   });
 
   it("lets the page's own styles override the library's, even from a cascade layer", async () => {
     const style = document.createElement('style');
     style.dataset['test'] = '';
-    style.textContent =
-      '@layer later { .themed + .overlay-scrollbar-frame .overlay-scrollbar-thumb { background-color: rgb(255, 0, 0); } }';
+    style.textContent = '@layer later { .themed + .osb-frame .osb-thumb { background-color: rgb(255, 0, 0); } }';
     document.head.appendChild(style);
     const host = attach(tall, '', {});
     host.classList.add('themed');
     await frames();
-    expect(getComputedStyle(part(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb')).backgroundColor).toBe(
-      'rgb(255, 0, 0)'
-    );
+    expect(getComputedStyle(part(host, '.osb-bar-y .osb-thumb')).backgroundColor).toBe('rgb(255, 0, 0)');
   });
 
   it("follows the element's colour scheme: dark bars by default, light ones in a dark scheme", async () => {
@@ -384,21 +372,18 @@ describe('overlay scrollbars in a real browser', () => {
     refs.push(attachOverlayScrollbar(host, { force: true }));
     await frames();
     const box = host.getBoundingClientRect();
-    expect(rect(host, '.overlay-scrollbar-bar-y').right).toBeCloseTo(box.right, 0);
-    expect(rect(host, '.overlay-scrollbar-bar-x').bottom).toBeCloseTo(box.bottom, 0);
-    const track = rect(host, '.overlay-scrollbar-bar-y');
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').height).toBeCloseTo(
-      (track.height * 150) / 1000,
-      0
-    );
+    expect(rect(host, '.osb-bar-y').right).toBeCloseTo(box.right, 0);
+    expect(rect(host, '.osb-bar-x').bottom).toBeCloseTo(box.bottom, 0);
+    const track = rect(host, '.osb-bar-y');
+    expect(rect(host, '.osb-bar-y .osb-thumb').height).toBeCloseTo((track.height * 150) / 1000, 0);
   });
 
   it('takes its sizes from the custom properties', async () => {
     const host = attach(tall, '--osb-width: 10px; --osb-inset: 8px');
     await frames();
     const box = host.getBoundingClientRect();
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').width).toBe(10);
-    expect(rect(host, '.overlay-scrollbar-bar-y').top).toBeCloseTo(box.top + 8, 0);
+    expect(rect(host, '.osb-bar-y .osb-thumb').width).toBe(10);
+    expect(rect(host, '.osb-bar-y').top).toBeCloseTo(box.top + 8, 0);
   });
 
   it('takes the custom properties from a class on the element, though the frame is outside it', async () => {
@@ -410,7 +395,7 @@ describe('overlay scrollbars in a real browser', () => {
     host.classList.add('wide-thumbs');
     refs[0].update();
     await frames();
-    expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').width).toBe(9);
+    expect(rect(host, '.osb-bar-y .osb-thumb').width).toBe(9);
   });
 
   it("inherits the page's custom properties, copying none onto the frame, and follows them changing", async () => {
@@ -418,7 +403,7 @@ describe('overlay scrollbars in a real browser', () => {
     try {
       const host = attach(tall);
       await frames();
-      expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').width).toBe(9);
+      expect(rect(host, '.osb-bar-y .osb-thumb').width).toBe(9);
       expect((host.nextElementSibling as HTMLElement).getAttribute('style')).not.toContain('--osb-width');
       // A theme switched on the page, with nothing measured again (the thumb's width then transitions to it)
       document.body.style.setProperty('--osb-width', '10px');
@@ -556,12 +541,12 @@ describe('overlay scrollbars in a real browser', () => {
   it('hides a bar once removing children leaves nothing to scroll', async () => {
     const host = attach('<div style="height: 100px"></div>'.repeat(10), '', { autoHide: false });
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(false);
+    expect(part(host, '.osb-bar-y').hidden).toBe(false);
     while (host.children.length > 1) {
       host.lastElementChild?.remove();
     }
     await frames();
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(true);
+    expect(part(host, '.osb-bar-y').hidden).toBe(true);
   });
 
   it("follows the page's own timeline axes in step with its names, repeating them as CSS does", async () => {
@@ -584,10 +569,7 @@ describe('overlay scrollbars in a real browser', () => {
     // Scrolling only down leaves the horizontal thumb at its start
     host.scrollTop = host.scrollHeight;
     await frames();
-    expect(rect(host, '.overlay-scrollbar-bar-x .overlay-scrollbar-thumb').left).toBeCloseTo(
-      rect(host, '.overlay-scrollbar-bar-x').left,
-      0
-    );
+    expect(rect(host, '.osb-bar-x .osb-thumb').left).toBeCloseTo(rect(host, '.osb-bar-x').left, 0);
   });
 
   describe('nested in an element whose bars were measured already', () => {
@@ -607,7 +589,7 @@ describe('overlay scrollbars in a real browser', () => {
       await frames();
       refs.push(attachOverlayScrollbar(inner, { force: true }));
       await frames();
-      expect(part(inner, '.overlay-scrollbar-bar-y').hidden).toBe(false);
+      expect(part(inner, '.osb-bar-y').hidden).toBe(false);
     });
 
     it('measures one attached again, as a framework wrapper does when its options change', async () => {
@@ -616,8 +598,8 @@ describe('overlay scrollbars in a real browser', () => {
       await frames();
       refs.push(attachOverlayScrollbar(inner, { force: true, autoHide: false }));
       await frames();
-      expect(part(inner, '.overlay-scrollbar-bar-y').hidden).toBe(false);
-      expect(part(inner, '.overlay-scrollbar-bar-y').classList).toContain('overlay-scrollbar-visible');
+      expect(part(inner, '.osb-bar-y').hidden).toBe(false);
+      expect(part(inner, '.osb-bar-y').classList).toContain('osb-visible');
     });
   });
 
@@ -630,8 +612,8 @@ describe('overlay scrollbars in a real browser', () => {
     hosts.push(host);
     await frames();
     expect(host.offsetWidth - host.clientWidth).toBe(0);
-    expect(part(host, '.overlay-scrollbar-bar-y').hidden).toBe(false);
-    expect(rect(host, '.overlay-scrollbar-thumb').height).toBeGreaterThan(0);
+    expect(part(host, '.osb-bar-y').hidden).toBe(false);
+    expect(rect(host, '.osb-thumb').height).toBeGreaterThan(0);
   });
 
   describe('on a position: fixed element', () => {
@@ -698,11 +680,11 @@ describe('overlay scrollbars in a real browser', () => {
     it('moves the thumb from end to end of the track as it scrolls', async () => {
       const host = attachIn('position: absolute; inset: 0');
       await frames();
-      const track = rect(host, '.overlay-scrollbar-bar-y');
-      expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').top).toBeCloseTo(track.top, 0);
+      const track = rect(host, '.osb-bar-y');
+      expect(rect(host, '.osb-bar-y .osb-thumb').top).toBeCloseTo(track.top, 0);
       host.scrollTop = host.scrollHeight;
       await frames();
-      expect(rect(host, '.overlay-scrollbar-bar-y .overlay-scrollbar-thumb').bottom).toBeCloseTo(track.bottom, 0);
+      expect(rect(host, '.osb-bar-y .osb-thumb').bottom).toBeCloseTo(track.bottom, 0);
     });
 
     it('takes the pointer on its bars', async () => {
@@ -710,7 +692,7 @@ describe('overlay scrollbars in a real browser', () => {
       await frames();
       const box = host.getBoundingClientRect();
       const hit = document.elementFromPoint(box.right - 2, box.top + 60);
-      expect(hit?.closest('.overlay-scrollbar-bar-y')).toBe(part(host, '.overlay-scrollbar-bar-y'));
+      expect(hit?.closest('.osb-bar-y')).toBe(part(host, '.osb-bar-y'));
     });
 
     it('follows the element becoming fixed, and no longer fixed, on update()', async () => {
@@ -768,10 +750,10 @@ describe('overlay scrollbars in a real browser', () => {
       const { outer, inner } = attachNested(100);
       await frames();
       const box = outer.getBoundingClientRect();
-      const nestedBar = rect(inner, '.overlay-scrollbar-bar-y');
+      const nestedBar = rect(inner, '.osb-bar-y');
       expect(nestedBar.bottom).toBeGreaterThan(box.bottom);
       const below = document.elementFromPoint(nestedBar.left + 2, box.bottom + 10);
-      expect(below?.closest('.overlay-scrollbar-frame')).toBeNull();
+      expect(below?.closest('.osb-frame')).toBeNull();
     });
 
     it('follows the nested element resizing, also once the outer bars are gone', async () => {
@@ -779,13 +761,13 @@ describe('overlay scrollbars in a real browser', () => {
       await frames();
       inner.style.height = '120px';
       await frames();
-      expect(part(inner, '.overlay-scrollbar-bar-y').parentElement?.getBoundingClientRect().height).toBeCloseTo(120, 0);
+      expect(part(inner, '.osb-bar-y').parentElement?.getBoundingClientRect().height).toBeCloseTo(120, 0);
 
       // The outer element's bars, attached first
       refs.shift()?.destroy();
       inner.style.height = '90px';
       await frames();
-      expect(part(inner, '.overlay-scrollbar-bar-y').parentElement?.getBoundingClientRect().height).toBeCloseTo(90, 0);
+      expect(part(inner, '.osb-bar-y').parentElement?.getBoundingClientRect().height).toBeCloseTo(90, 0);
     });
   });
 });

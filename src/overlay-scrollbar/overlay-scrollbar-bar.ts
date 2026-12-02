@@ -32,9 +32,9 @@ export class OverlayScrollbarBar {
     private getTravel: () => number,
     private isReversed: () => boolean
   ) {
-    this.element.className = `overlay-scrollbar-bar overlay-scrollbar-bar-${vertical ? 'y' : 'x'}`;
+    this.element.className = `osb-bar osb-bar-${vertical ? 'y' : 'x'}`;
     this.element.hidden = true;
-    this.thumb.className = 'overlay-scrollbar-thumb';
+    this.thumb.className = 'osb-thumb';
     this.element.appendChild(this.thumb);
     this.element.addEventListener('pointerenter', this.onPointerEnter);
     this.element.addEventListener('pointerleave', this.onPointerLeave);
@@ -79,7 +79,7 @@ export class OverlayScrollbarBar {
   public show(hideAfter: number, fadeIn = false): void {
     clearTimeout(this.hideTimer);
     for (const bar of Array.from(this.element.parentElement?.children ?? [])) {
-      bar.classList.toggle('overlay-scrollbar-front', bar === this.element);
+      bar.classList.toggle('osb-front', bar === this.element);
     }
     const expanded = this.hovering || this.dragging;
     // toggle() with a force leaves the class attribute alone when nothing changes, unlike add() and remove(), so
@@ -87,10 +87,10 @@ export class OverlayScrollbarBar {
     if (!this.visible) {
       this.appear(expanded, fadeIn);
     } else if (expanded) {
-      this.element.classList.toggle('overlay-scrollbar-expanded', true);
+      this.element.classList.toggle('osb-expanded', true);
     } else if (!this.options.autoHide || this.holding) {
       // A bar that's about to fade out does so still expanded; one that stays shrinks back now
-      this.element.classList.toggle('overlay-scrollbar-expanded', false);
+      this.element.classList.toggle('osb-expanded', false);
     }
     if (!expanded && this.options.autoHide && !this.holding) {
       this.hideTimer = setTimeout(() => this.hide(), hideAfter);
@@ -101,21 +101,21 @@ export class OverlayScrollbarBar {
   private appear(expanded: boolean, fadeIn = false): void {
     this.visible = true;
     withoutTransitions(this.element, () => {
-      this.element.classList.toggle('overlay-scrollbar-expanded', expanded);
+      this.element.classList.toggle('osb-expanded', expanded);
       if (!fadeIn) {
-        this.element.classList.remove('overlay-scrollbar-fade-in');
-        this.element.classList.add('overlay-scrollbar-visible');
+        this.element.classList.remove('osb-fade-in');
+        this.element.classList.add('osb-visible');
       }
     });
     if (fadeIn) {
-      this.element.classList.add('overlay-scrollbar-fade-in', 'overlay-scrollbar-visible');
+      this.element.classList.add('osb-fade-in', 'osb-visible');
     }
   }
 
   private drag(downEvent: PointerEvent, pointerPosition: (event: PointerEvent) => number): void {
     const scrollProperty = this.vertical ? 'scrollTop' : 'scrollLeft';
     this.dragging = true;
-    this.element.classList.add('overlay-scrollbar-dragging');
+    this.element.classList.add('osb-dragging');
     this.thumb.setPointerCapture(downEvent.pointerId);
     const startPosition = pointerPosition(downEvent);
     const startScroll = this.host[scrollProperty];
@@ -147,7 +147,7 @@ export class OverlayScrollbarBar {
         return;
       }
       this.dragging = false;
-      this.element.classList.remove('overlay-scrollbar-dragging');
+      this.element.classList.remove('osb-dragging');
       this.thumb.removeEventListener('pointermove', move);
       this.thumb.removeEventListener('pointerup', up);
       this.thumb.removeEventListener('pointercancel', up);
@@ -171,7 +171,7 @@ export class OverlayScrollbarBar {
   // Fades out as a whole, still expanded. It's put back to the right width without a transition when it shows again.
   private hide(): void {
     this.visible = false;
-    this.element.classList.remove('overlay-scrollbar-visible', 'overlay-scrollbar-fade-in');
+    this.element.classList.remove('osb-visible', 'osb-fade-in');
   }
 
   // No context menu, as over native scrollbars: the page's would otherwise open over the bar

@@ -1,7 +1,7 @@
 /* Rainbow: a rainbow that drifts and sways along the thumbs, for vertical bars */
 
 /* Drawn on the thumb's ::before, which fills it: the library moves the thumb with its own animation */
-.theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-thumb::before {
+.theme-rainbow + .osb-frame .osb-thumb::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -18,11 +18,11 @@
     500 14px/1.4 'Fredoka Variable',
     sans-serif;
 }
-.theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-bar::before {
+.theme-rainbow + .osb-frame .osb-bar::before {
   background: rgb(195 177 255 / 0.25);
 }
-.theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-thumb,
-.theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-thumb:hover {
+.theme-rainbow + .osb-frame .osb-thumb,
+.theme-rainbow + .osb-frame .osb-thumb:hover {
   background: transparent;
 }
 /* Registered, so the offset and angle animate smoothly rather than jumping */
@@ -38,7 +38,7 @@
 }
 /* A repeating rainbow, 120px a cycle, so it has no seams at any offset or angle. It drifts one way and back by uneven
    amounts while its bands sway across the thumb, on cycles that rarely line up, so it seems to flow at random. */
-.theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-thumb::before {
+.theme-rainbow + .osb-frame .osb-thumb::before {
   background: repeating-linear-gradient(
     var(--rainbow-tilt),
     #ff5e5e var(--rainbow-shift),
@@ -81,7 +81,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-rainbow + .overlay-scrollbar-frame .overlay-scrollbar-thumb::before {
+  .theme-rainbow + .osb-frame .osb-thumb::before {
     animation: none;
   }
 }

@@ -44,8 +44,8 @@ describe('OverlayScrollbarBar', () => {
   describe('dragging the thumb', () => {
     it('scrolls by the pointer movement scaled from the travel to the scroll range', () => {
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10 }));
-      expect(bar.element.classList).toContain('overlay-scrollbar-dragging');
-      expect(bar.element.classList).toContain('overlay-scrollbar-expanded');
+      expect(bar.element.classList).toContain('osb-dragging');
+      expect(bar.element.classList).toContain('osb-expanded');
 
       // 20px along 80px of travel is a quarter of the 400px range
       bar.thumb.dispatchEvent(pointer('pointermove', { clientY: 30 }));
@@ -69,7 +69,7 @@ describe('OverlayScrollbarBar', () => {
       bar.thumb.dispatchEvent(pointer('pointerup', { clientY: 90, pointerId: 2 }));
       expect(host.scrollBy).not.toHaveBeenCalled();
       expect(host.scrollTop).toBe(0);
-      expect(bar.element.classList).toContain('overlay-scrollbar-dragging');
+      expect(bar.element.classList).toContain('osb-dragging');
 
       bar.thumb.dispatchEvent(pointer('pointermove', { clientY: 30 }));
       expect(host.scrollTop).toBe(100);
@@ -78,7 +78,7 @@ describe('OverlayScrollbarBar', () => {
     it('stops following the pointer once released', () => {
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10 }));
       bar.thumb.dispatchEvent(pointer('pointerup', { clientY: 10 }));
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-dragging');
+      expect(bar.element.classList).not.toContain('osb-dragging');
 
       bar.thumb.dispatchEvent(pointer('pointermove', { clientY: 50 }));
       expect(host.scrollTop).toBe(0);
@@ -95,7 +95,7 @@ describe('OverlayScrollbarBar', () => {
       // e.g. the bar hidden mid-drag, as the content stopped overflowing: the pointerup then goes elsewhere
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10 }));
       bar.thumb.dispatchEvent(pointer('lostpointercapture'));
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-dragging');
+      expect(bar.element.classList).not.toContain('osb-dragging');
       bar.thumb.dispatchEvent(pointer('pointermove', { clientY: 50 }));
       expect(host.scrollTop).toBe(0);
 
@@ -127,17 +127,17 @@ describe('OverlayScrollbarBar', () => {
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10 }));
       bar.thumb.dispatchEvent(pointer('pointerup', { clientY: 10 }));
       vi.advanceTimersByTime(5000);
-      expect(bar.element.classList).toContain('overlay-scrollbar-visible');
-      expect(bar.element.classList).toContain('overlay-scrollbar-expanded');
+      expect(bar.element.classList).toContain('osb-visible');
+      expect(bar.element.classList).toContain('osb-expanded');
     });
 
     it('fades out after a touch drag, although it leaves :hover stuck on the bar', () => {
       vi.spyOn(bar.element, 'matches').mockImplementation(selector => selector === ':hover');
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10, pointerType: 'touch' }));
       bar.thumb.dispatchEvent(pointer('pointerup', { clientY: 10, pointerType: 'touch' }));
-      expect(bar.element.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.element.classList).toContain('osb-visible');
       vi.advanceTimersByTime(500);
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.element.classList).not.toContain('osb-visible');
     });
   });
 
@@ -201,23 +201,23 @@ describe('OverlayScrollbarBar', () => {
     it('expands the bar at once, without waiting for the hover delay', () => {
       bar.element.dispatchEvent(pointer('pointerenter'));
       bar.element.dispatchEvent(pointer('pointerdown', { clientY: 60 }));
-      expect(bar.element.classList).toContain('overlay-scrollbar-visible');
-      expect(bar.element.classList).toContain('overlay-scrollbar-expanded');
+      expect(bar.element.classList).toContain('osb-visible');
+      expect(bar.element.classList).toContain('osb-expanded');
     });
 
     it('fades out after a touch tap, which no pointerleave ends', () => {
       bar.element.dispatchEvent(pointer('pointerdown', { clientY: 60, pointerType: 'touch' }));
       bar.element.dispatchEvent(pointer('pointerup', { clientY: 60, pointerType: 'touch' }));
       bar.element.dispatchEvent(pointer('pointerleave', { pointerType: 'touch' }));
-      expect(bar.element.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.element.classList).toContain('osb-visible');
       vi.advanceTimersByTime(500);
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.element.classList).not.toContain('osb-visible');
     });
 
     it('ignores buttons other than the main one', () => {
       bar.element.dispatchEvent(pointer('pointerdown', { clientY: 60, button: 2 }));
       expect(host.scrollBy).not.toHaveBeenCalled();
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.element.classList).not.toContain('osb-visible');
     });
   });
 
@@ -244,7 +244,7 @@ describe('OverlayScrollbarBar', () => {
       bar.element.dispatchEvent(pointer('pointerdown', { clientY: 60, ctrlKey: true }));
       bar.thumb.dispatchEvent(pointer('pointerdown', { clientY: 10, ctrlKey: true }));
       expect(host.scrollBy).not.toHaveBeenCalled();
-      expect(bar.element.classList).not.toContain('overlay-scrollbar-dragging');
+      expect(bar.element.classList).not.toContain('osb-dragging');
     });
 
     it('pages on a Control-click elsewhere, where it is a plain click', () => {
@@ -261,7 +261,7 @@ describe('OverlayScrollbarBar', () => {
     bar.element.dispatchEvent(pointer('pointerleave'));
     bar.element.dispatchEvent(pointer('pointerleave', { pointerId: 2, pointerType: 'pen' }));
     vi.advanceTimersByTime(5000);
-    expect(bar.element.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.element.classList).not.toContain('osb-visible');
   });
 
   it('keeps hovering while another pointer is still on the bar', () => {
@@ -270,12 +270,12 @@ describe('OverlayScrollbarBar', () => {
     // The mouse leaves; the pen stays past the hover delay
     bar.element.dispatchEvent(pointer('pointerleave'));
     vi.advanceTimersByTime(100);
-    expect(bar.element.classList).toContain('overlay-scrollbar-expanded');
+    expect(bar.element.classList).toContain('osb-expanded');
 
     // The last one leaving: the bar fades out after hideAfterLeave, as it does for one pointer
     bar.element.dispatchEvent(pointer('pointerleave', { pointerId: 2, pointerType: 'pen' }));
     vi.advanceTimersByTime(500);
-    expect(bar.element.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.element.classList).not.toContain('osb-visible');
   });
 
   it('stops its timers when destroyed', () => {
@@ -284,7 +284,7 @@ describe('OverlayScrollbarBar', () => {
     bar.destroy();
     vi.advanceTimersByTime(1000);
     // Neither the hover nor the hide went off
-    expect(bar.element.classList).toContain('overlay-scrollbar-visible');
-    expect(bar.element.classList).not.toContain('overlay-scrollbar-expanded');
+    expect(bar.element.classList).toContain('osb-visible');
+    expect(bar.element.classList).not.toContain('osb-expanded');
   });
 });

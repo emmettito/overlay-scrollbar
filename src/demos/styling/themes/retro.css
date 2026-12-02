@@ -1,8 +1,8 @@
 /* Retro: question blocks on a plain dark track, for vertical bars */
 
 /* Every effect is drawn on the thumb's ::before and ::after, which fill it */
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb::before,
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb::after {
+.theme-retro + .osb-frame .osb-thumb::before,
+.theme-retro + .osb-frame .osb-thumb::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -30,7 +30,7 @@
 /* A plain dark track, flush with the box's top, bottom and right edges: it takes in the inset on every side, so the
    thumb sits in the middle of it. The frame isn't clipped by the box's rounded corners, so the track rounds its own to
    match (the 8px of .examples .box). */
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-bar-y::before {
+.theme-retro + .osb-frame .osb-bar-y::before {
   top: calc(-1 * var(--_osb-inset));
   bottom: calc(-1 * var(--_osb-inset));
   right: 0;
@@ -38,12 +38,12 @@
   border-radius: 0 8px 8px 0;
   background: rgb(0 0 0 / 0.22);
 }
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-bar-y.overlay-scrollbar-expanded::before {
+.theme-retro + .osb-frame .osb-bar-y.osb-expanded::before {
   width: calc(var(--_osb-expanded-width) + 2 * var(--_osb-inset));
 }
 /* A question block, rivets in the corners */
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb,
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb:hover {
+.theme-retro + .osb-frame .osb-thumb,
+.theme-retro + .osb-frame .osb-thumb:hover {
   background:
     linear-gradient(#000 0 0) left 3px top 3px / 2px 2px no-repeat,
     linear-gradient(#000 0 0) right 3px top 3px / 2px 2px no-repeat,
@@ -55,10 +55,10 @@
     inset -2px -2px 0 #c84c0c,
     0 0 0 2px #000;
 }
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb:hover {
+.theme-retro + .osb-frame .osb-thumb:hover {
   background-color: #ffd040;
 }
-.theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb::after {
+.theme-retro + .osb-frame .osb-thumb::after {
   content: '?';
   display: grid;
   place-items: center;
@@ -76,8 +76,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb::before,
-  .theme-retro + .overlay-scrollbar-frame .overlay-scrollbar-thumb::after {
+  .theme-retro + .osb-frame .osb-thumb::before,
+  .theme-retro + .osb-frame .osb-thumb::after {
     animation: none;
   }
 }

@@ -24,7 +24,7 @@ function createScroller(): HTMLElement {
 // The frame the bars are drawn in, right after the element
 function frameOf(element: HTMLElement): HTMLElement | null {
   const next = element.nextElementSibling as HTMLElement | null;
-  return next?.classList.contains('overlay-scrollbar-frame') ? next : null;
+  return next?.classList.contains('osb-frame') ? next : null;
 }
 
 // The one ResizeObserver every attached element shares (vitest-setup.ts's stand-in), found as the one watching `element`
@@ -69,7 +69,7 @@ describe('attachOverlayScrollbar', () => {
     expect(drawsOverlayScrollbars()).toBe(false);
     ref = attachOverlayScrollbar(host);
     expect(frameOf(host)).toBeNull();
-    expect(host.classList).not.toContain('overlay-scrollbar-host');
+    expect(host.classList).not.toContain('osb-host');
   });
 
   it('leaves nothing in the page once the last bars are destroyed, not even the scrollbar style probe', () => {
@@ -91,25 +91,25 @@ describe('attachOverlayScrollbar', () => {
     // What the ResizeObserver's first notification does once the element has rendered (jsdom never sends one)
     ref.update();
     expect(frameOf(host)?.getAttribute('aria-hidden')).toBe('true');
-    expect(host.classList).toContain('overlay-scrollbar-host');
-    expect((frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement).hidden).toBe(false);
-    expect((frameOf(host)?.querySelector('.overlay-scrollbar-bar-x') as HTMLElement).hidden).toBe(true);
+    expect(host.classList).toContain('osb-host');
+    expect((frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement).hidden).toBe(false);
+    expect((frameOf(host)?.querySelector('.osb-bar-x') as HTMLElement).hidden).toBe(true);
 
     ref.destroy();
     expect(frameOf(host)).toBeNull();
-    expect(host.classList).not.toContain('overlay-scrollbar-host');
+    expect(host.classList).not.toContain('osb-host');
   });
 
   it('replaces the bars when attached again, so destroying either leaves the element as it was', () => {
     const first = attachOverlayScrollbar(host, { force: true });
     ref = attachOverlayScrollbar(host, { force: true, autoHide: false });
-    expect(document.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(frameOf(host)?.classList).toContain('overlay-scrollbar-always');
+    expect(document.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(frameOf(host)?.classList).toContain('osb-always');
 
     // The replaced bars are already gone, so this leaves the new ones alone
     first.destroy();
     expect(frameOf(host)).not.toBeNull();
-    expect(host.classList).toContain('overlay-scrollbar-host');
+    expect(host.classList).toContain('osb-host');
 
     ref.destroy();
     expect(frameOf(host)).toBeNull();
@@ -119,12 +119,12 @@ describe('attachOverlayScrollbar', () => {
     host.remove();
     ref = attachOverlayScrollbar(host, { force: true });
     // Nothing yet, so it keeps its own scrollbars meanwhile
-    expect(host.classList).not.toContain('overlay-scrollbar-host');
+    expect(host.classList).not.toContain('osb-host');
 
     document.body.appendChild(host);
     await settle();
     expect(frameOf(host)).not.toBeNull();
-    expect(host.classList).toContain('overlay-scrollbar-host');
+    expect(host.classList).toContain('osb-host');
   });
 
   it("draws nothing for an element destroyed before it's added to the page", async () => {
@@ -159,14 +159,14 @@ describe('attachOverlayScrollbar', () => {
 
   it('does nothing on the body while its scrolling is the page, but treats a body that scrolls by itself as any element', () => {
     ref = attachOverlayScrollbar(document.body, { force: true });
-    expect(document.body.classList).not.toContain('overlay-scrollbar-host');
+    expect(document.body.classList).not.toContain('osb-host');
     ref.destroy();
 
     // With the root's overflow hidden, the body's own overflow applies to the body
     document.documentElement.style.overflowX = 'hidden';
     document.documentElement.style.overflowY = 'hidden';
     ref = attachOverlayScrollbar(document.body, { force: true });
-    expect(document.body.classList).toContain('overlay-scrollbar-host');
+    expect(document.body.classList).toContain('osb-host');
     ref.destroy();
     document.documentElement.style.removeProperty('overflow-x');
     document.documentElement.style.removeProperty('overflow-y');
@@ -200,7 +200,7 @@ describe('attachOverlayScrollbar', () => {
     host.textContent = 'A long text';
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
     expect(bar.hidden).toBe(false);
 
     // Shorter text, which no longer scrolls
@@ -212,7 +212,7 @@ describe('attachOverlayScrollbar', () => {
 
   it('does nothing on the root element, whose scrolling is the page', () => {
     expect(() => attachOverlayScrollbar(document.documentElement, { force: true }).destroy()).not.toThrow();
-    expect(document.documentElement.classList).not.toContain('overlay-scrollbar-host');
+    expect(document.documentElement.classList).not.toContain('osb-host');
   });
 
   it('numbers its frames from a count every copy of the library on the page shares, so their names never clash', () => {
@@ -249,143 +249,143 @@ describe('attachOverlayScrollbar', () => {
     vi.useFakeTimers();
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
 
     scrollTo(host, 50);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
-    expect(bar.classList).not.toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).toContain('osb-visible');
+    expect(bar.classList).not.toContain('osb-expanded');
 
     vi.advanceTimersByTime(699);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
+    expect(bar.classList).toContain('osb-visible');
     vi.advanceTimersByTime(1);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.classList).not.toContain('osb-visible');
   });
 
   it('shows the bar for a scroll that comes with a change in content size, e.g. a chat log scrolling to new messages', () => {
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
 
     Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 800 });
     scrollTo(host, 700);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
+    expect(bar.classList).toContain('osb-visible');
   });
 
   it('expands the bar only once the pointer has stayed on it', () => {
     vi.useFakeTimers();
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
 
     // Passing over the bar does nothing
     bar.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(40);
     bar.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(100);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.classList).not.toContain('osb-visible');
 
     // Staying on it shows it expanded
     bar.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(80);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
-    expect(bar.classList).toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).toContain('osb-visible');
+    expect(bar.classList).toContain('osb-expanded');
 
     // After leaving, it stays for 0.5s, then fades out while still expanded
     bar.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(499);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
+    expect(bar.classList).toContain('osb-visible');
     vi.advanceTimersByTime(1);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
-    expect(bar.classList).toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).not.toContain('osb-visible');
+    expect(bar.classList).toContain('osb-expanded');
 
     // Scrolling brings it back thin
     scrollTo(host, 50);
-    expect(bar.classList).toContain('overlay-scrollbar-visible');
-    expect(bar.classList).not.toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).toContain('osb-visible');
+    expect(bar.classList).not.toContain('osb-expanded');
   });
 
   it('takes its timings from the options', () => {
     vi.useFakeTimers();
     ref = attachOverlayScrollbar(host, { force: true, hoverDelay: 200, hideAfterScroll: 100, hideAfterLeave: 50 });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
 
     scrollTo(host, 50);
     vi.advanceTimersByTime(100);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.classList).not.toContain('osb-visible');
 
     bar.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(199);
-    expect(bar.classList).not.toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).not.toContain('osb-expanded');
     vi.advanceTimersByTime(1);
-    expect(bar.classList).toContain('overlay-scrollbar-expanded');
+    expect(bar.classList).toContain('osb-expanded');
 
     bar.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(50);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.classList).not.toContain('osb-visible');
   });
 
   it('keeps the bars showing with autoHide off, shrinking back when the pointer leaves', () => {
     vi.useFakeTimers();
     ref = attachOverlayScrollbar(host, { force: true, autoHide: false });
     ref.update();
-    const barY = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
-    const barX = frameOf(host)?.querySelector('.overlay-scrollbar-bar-x') as HTMLElement;
-    expect(barY.classList).toContain('overlay-scrollbar-visible');
+    const barY = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
+    const barX = frameOf(host)?.querySelector('.osb-bar-x') as HTMLElement;
+    expect(barY.classList).toContain('osb-visible');
     // Only bars that can scroll
-    expect(barX.classList).not.toContain('overlay-scrollbar-visible');
+    expect(barX.classList).not.toContain('osb-visible');
 
     scrollTo(host, 50);
     vi.advanceTimersByTime(5000);
-    expect(barY.classList).toContain('overlay-scrollbar-visible');
+    expect(barY.classList).toContain('osb-visible');
 
     barY.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     vi.advanceTimersByTime(80);
-    expect(barY.classList).toContain('overlay-scrollbar-expanded');
+    expect(barY.classList).toContain('osb-expanded');
     barY.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-    expect(barY.classList).not.toContain('overlay-scrollbar-expanded');
+    expect(barY.classList).not.toContain('osb-expanded');
     vi.advanceTimersByTime(5000);
-    expect(barY.classList).toContain('overlay-scrollbar-visible');
+    expect(barY.classList).toContain('osb-visible');
   });
 
   it('puts the bar in use in front of the other', () => {
     Object.defineProperty(host, 'scrollWidth', { configurable: true, value: 500 });
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const barX = frameOf(host)?.querySelector('.overlay-scrollbar-bar-x') as HTMLElement;
-    const barY = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
-    expect(frameOf(host)?.classList).toContain('overlay-scrollbar-both');
+    const barX = frameOf(host)?.querySelector('.osb-bar-x') as HTMLElement;
+    const barY = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
+    expect(frameOf(host)?.classList).toContain('osb-both');
 
     scrollTo(host, 50);
-    expect(barY.classList).toContain('overlay-scrollbar-front');
-    expect(barX.classList).not.toContain('overlay-scrollbar-front');
+    expect(barY.classList).toContain('osb-front');
+    expect(barX.classList).not.toContain('osb-front');
 
     // Pressing the track pages, which jsdom can't do
     Object.defineProperty(host, 'scrollBy', { configurable: true, value: () => undefined });
     barX.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
-    expect(barX.classList).toContain('overlay-scrollbar-front');
-    expect(barY.classList).not.toContain('overlay-scrollbar-front');
+    expect(barX.classList).toContain('osb-front');
+    expect(barY.classList).not.toContain('osb-front');
   });
 
   it('marks the frame so the bars leave room in the corner only with autoHide off', () => {
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    expect(frameOf(host)?.classList).not.toContain('overlay-scrollbar-always');
+    expect(frameOf(host)?.classList).not.toContain('osb-always');
     // Only one bar can scroll here
-    expect(frameOf(host)?.classList).not.toContain('overlay-scrollbar-both');
+    expect(frameOf(host)?.classList).not.toContain('osb-both');
     ref.destroy();
 
     ref = attachOverlayScrollbar(host, { force: true, autoHide: false });
 
     ref.update();
-    expect(frameOf(host)?.classList).toContain('overlay-scrollbar-always');
+    expect(frameOf(host)?.classList).toContain('osb-always');
   });
 
   it('sizes the thumb no shorter than minThumbLength', () => {
     Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 100_000 });
     ref = attachOverlayScrollbar(host, { force: true, minThumbLength: 40 });
     // jsdom lays out nothing, so the track gets a length by hand
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
     Object.defineProperty(bar, 'clientHeight', { configurable: true, value: 94 });
     ref.update();
     expect(frameOf(host)?.style.getPropertyValue('--_osb-thumb-y')).toBe('40px');
@@ -393,7 +393,7 @@ describe('attachOverlayScrollbar', () => {
 
   it('never makes the thumb longer than a track shorter than minThumbLength', () => {
     ref = attachOverlayScrollbar(host, { force: true, minThumbLength: 40 });
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
     Object.defineProperty(bar, 'clientHeight', { configurable: true, value: 14 });
     ref.update();
     expect(frameOf(host)?.style.getPropertyValue('--_osb-thumb-y')).toBe('14px');
@@ -403,10 +403,10 @@ describe('attachOverlayScrollbar', () => {
     vi.useFakeTimers();
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+    const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
     bar.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
     vi.advanceTimersByTime(200);
-    expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+    expect(bar.classList).not.toContain('osb-visible');
   });
 
   describe("with autoHide 'leave'", () => {
@@ -417,40 +417,40 @@ describe('attachOverlayScrollbar', () => {
       vi.useFakeTimers();
       ref = attachOverlayScrollbar(host, { force: true, autoHide: 'leave' });
       ref.update();
-      const barY = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
-      const barX = frameOf(host)?.querySelector('.overlay-scrollbar-bar-x') as HTMLElement;
+      const barY = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
+      const barX = frameOf(host)?.querySelector('.osb-bar-x') as HTMLElement;
 
       pointer('pointerenter');
-      expect(barY.classList).toContain('overlay-scrollbar-visible');
-      expect(barY.classList).toContain('overlay-scrollbar-fade-in');
+      expect(barY.classList).toContain('osb-visible');
+      expect(barY.classList).toContain('osb-fade-in');
       // Scrolling and time don't hide them while the pointer stays
       scrollTo(host, 50);
       vi.advanceTimersByTime(5000);
-      expect(barY.classList).toContain('overlay-scrollbar-visible');
+      expect(barY.classList).toContain('osb-visible');
 
       pointer('pointerleave');
       vi.advanceTimersByTime(499);
-      expect(barY.classList).toContain('overlay-scrollbar-visible');
+      expect(barY.classList).toContain('osb-visible');
       vi.advanceTimersByTime(1);
-      expect(barY.classList).not.toContain('overlay-scrollbar-visible');
+      expect(barY.classList).not.toContain('osb-visible');
       // A bar that can't scroll never showed, and doesn't on leaving either
-      expect(barX.classList).not.toContain('overlay-scrollbar-visible');
+      expect(barX.classList).not.toContain('osb-visible');
     });
 
     it('shrinks a hovered bar back when the pointer leaves the bar but stays on the element', () => {
       vi.useFakeTimers();
       ref = attachOverlayScrollbar(host, { force: true, autoHide: 'leave' });
       ref.update();
-      const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+      const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
       pointer('pointerenter');
       bar.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
       vi.advanceTimersByTime(80);
-      expect(bar.classList).toContain('overlay-scrollbar-expanded');
+      expect(bar.classList).toContain('osb-expanded');
 
       bar.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-      expect(bar.classList).not.toContain('overlay-scrollbar-expanded');
+      expect(bar.classList).not.toContain('osb-expanded');
       vi.advanceTimersByTime(5000);
-      expect(bar.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.classList).toContain('osb-visible');
     });
 
     it('shows a bar at once when the content grows to scroll under a resting pointer, e.g. while typing', () => {
@@ -458,23 +458,23 @@ describe('attachOverlayScrollbar', () => {
       Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 100 });
       ref = attachOverlayScrollbar(host, { force: true, autoHide: 'leave' });
       ref.update();
-      const bar = frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+      const bar = frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement;
       pointer('pointerenter');
       expect(bar.hidden).toBe(true);
 
       Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 500 });
       ref.update();
       expect(bar.hidden).toBe(false);
-      expect(bar.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.classList).toContain('osb-visible');
       vi.advanceTimersByTime(5000);
-      expect(bar.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.classList).toContain('osb-visible');
 
       // Not once the pointer has left
       pointer('pointerleave');
       vi.advanceTimersByTime(500);
       Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 600 });
       ref.update();
-      expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.classList).not.toContain('osb-visible');
     });
 
     it('ignores touch', () => {
@@ -482,9 +482,7 @@ describe('attachOverlayScrollbar', () => {
       ref = attachOverlayScrollbar(host, { force: true, autoHide: 'leave' });
       ref.update();
       pointer('pointerenter', { pointerType: 'touch' });
-      expect(frameOf(host)?.querySelector('.overlay-scrollbar-bar-y')?.classList).not.toContain(
-        'overlay-scrollbar-visible'
-      );
+      expect(frameOf(host)?.querySelector('.osb-bar-y')?.classList).not.toContain('osb-visible');
     });
   });
 });
@@ -566,7 +564,7 @@ describe('autoAttachOverlayScrollbars', () => {
     stop();
     await settle();
     expect(frameOf(added)).toBeNull();
-    expect(added.classList).not.toContain('overlay-scrollbar-host');
+    expect(added.classList).not.toContain('osb-host');
     root.remove();
   });
 
@@ -605,7 +603,7 @@ describe('autoAttachOverlayScrollbars', () => {
     element.setAttribute('data-changed', '');
     element.classList.add('changed');
     await settle();
-    expect(frameOf(element)?.classList).toContain('overlay-scrollbar-always');
+    expect(frameOf(element)?.classList).toContain('osb-always');
     own.destroy();
   });
 
@@ -679,7 +677,7 @@ describe('the drawn frame', () => {
   it('re-measures content that changed size out of sight of the ResizeObserver when scrolled or pointed at', () => {
     ref = attachOverlayScrollbar(host, { force: true });
     // A 900px track, so the thumb is 900px × 100px visible / the content's height
-    Object.defineProperty(frameOf(host)?.querySelector('.overlay-scrollbar-bar-y'), 'clientHeight', { value: 900 });
+    Object.defineProperty(frameOf(host)?.querySelector('.osb-bar-y'), 'clientHeight', { value: 900 });
     ref.update();
     Object.defineProperty(host, 'scrollHeight', { configurable: true, value: 800 });
     scrollTo(host, 10);
@@ -720,7 +718,7 @@ describe('the drawn frame', () => {
     // What the shared ResizeObserver does when they all resize in one frame (jsdom never sends one)
     sharedResizeObserver(host).resize(hosts.map(target => ({ target })));
     expect(recalculations).toHaveBeenCalledTimes(1);
-    expect(hosts.every(element => frameOf(element)?.querySelector('.overlay-scrollbar-visible'))).toBe(true);
+    expect(hosts.every(element => frameOf(element)?.querySelector('.osb-visible'))).toBe(true);
     refs.forEach(other => other.destroy());
     hosts.slice(1).forEach(element => element.remove());
   });
@@ -729,7 +727,7 @@ describe('the drawn frame', () => {
     host.style.overflowY = 'hidden';
     ref = attachOverlayScrollbar(host, { force: true });
     ref.update();
-    expect((frameOf(host)?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement).hidden).toBe(true);
+    expect((frameOf(host)?.querySelector('.osb-bar-y') as HTMLElement).hidden).toBe(true);
   });
 
   it('counts how deeply an element is nested in others with bars, for their stacking order', () => {

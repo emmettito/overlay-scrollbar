@@ -15,7 +15,7 @@
   The default sizes, colours and timings are defined in overlay-scrollbar.css and models/constants.ts. The less obvious
   choices are explained where they're made:
   - why the bars are drawn outside the element, so no browser's bounce moves them: overlay-scrollbar-frame.ts
-  - the contained frame that keeps Safari's keyboard rubber-band working: .overlay-scrollbar-frame in the stylesheet
+  - the contained frame that keeps Safari's keyboard rubber-band working: .osb-frame in the stylesheet
   - why WebKit moves the thumbs from a scroll listener: utilities/thumbs-use-scroll-timeline.ts
   Known limits are listed in README.md.
 */
@@ -138,10 +138,9 @@ export function autoAttachOverlayScrollbars(
     }
   };
   // The bars' own changes (the frames coming and going, their classes) can't make an element match or stop matching
-  const isFrame = (node: Node): boolean =>
-    node instanceof Element && node.classList.contains('overlay-scrollbar-frame');
+  const isFrame = (node: Node): boolean => node instanceof Element && node.classList.contains('osb-frame');
   const mightChangeMatches = (record: MutationRecord): boolean =>
-    !(record.target instanceof Element && record.target.closest('.overlay-scrollbar-frame')) &&
+    !(record.target instanceof Element && record.target.closest('.osb-frame')) &&
     (record.type !== 'childList' || [...record.addedNodes, ...record.removedNodes].some(node => !isFrame(node)));
   let queued = false;
   const observer = new MutationObserver(records => {
