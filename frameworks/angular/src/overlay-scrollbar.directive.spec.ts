@@ -21,7 +21,7 @@ describe('OverlayScrollbarDirective', () => {
   const bound = (): HTMLElement => fixture.nativeElement.querySelector('.bound');
   // The frame the bars are drawn in, right after the element
   const frameOf = (element: HTMLElement): Element | null =>
-    element.nextElementSibling?.classList.contains('overlay-scrollbar-frame') ? element.nextElementSibling : null;
+    element.nextElementSibling?.classList.contains('osb-frame') ? element.nextElementSibling : null;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [TestHostComponent] }).compileComponents();
@@ -32,7 +32,7 @@ describe('OverlayScrollbarDirective', () => {
 
   it('draws the bars on its element once rendered', () => {
     expect(frameOf(bound())).not.toBeNull();
-    expect(bound().classList).toContain('overlay-scrollbar-host');
+    expect(bound().classList).toContain('osb-host');
   });
 
   it("keeps the same bars when given options that haven't changed", async () => {
@@ -55,13 +55,13 @@ describe('OverlayScrollbarDirective', () => {
   });
 
   it('draws them again with new options', async () => {
-    expect(frameOf(bound())?.classList).not.toContain('overlay-scrollbar-always');
+    expect(frameOf(bound())?.classList).not.toContain('osb-always');
 
     fixture.componentInstance.options.set({ force: true, autoHide: false });
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(frameOf(bound())?.classList).toContain('overlay-scrollbar-always');
+    expect(fixture.nativeElement.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(frameOf(bound())?.classList).toContain('osb-always');
   });
 
   it('works as a bare attribute, with the default options', () => {
@@ -81,7 +81,7 @@ describe('OverlayScrollbarDirective', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       vi.useFakeTimers();
-      return frameOf(bound())?.querySelector('.overlay-scrollbar-bar-y') as HTMLElement;
+      return frameOf(bound())?.querySelector('.osb-bar-y') as HTMLElement;
     }
     const pointer = (type: string): boolean => bound().dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' }));
 
@@ -93,18 +93,18 @@ describe('OverlayScrollbarDirective', () => {
       const bar = await attachScrollable({ force: true });
       pointer('pointerenter');
       vi.advanceTimersByTime(5000);
-      expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.classList).not.toContain('osb-visible');
     });
 
     it("lets the options keep them showing until it leaves (autoHide 'leave')", async () => {
       const bar = await attachScrollable({ force: true, autoHide: 'leave' });
       pointer('pointerenter');
       vi.advanceTimersByTime(5000);
-      expect(bar.classList).toContain('overlay-scrollbar-visible');
+      expect(bar.classList).toContain('osb-visible');
 
       pointer('pointerleave');
       vi.advanceTimersByTime(500);
-      expect(bar.classList).not.toContain('overlay-scrollbar-visible');
+      expect(bar.classList).not.toContain('osb-visible');
     });
   });
 
@@ -112,6 +112,6 @@ describe('OverlayScrollbarDirective', () => {
     const element = bound();
     fixture.destroy();
     expect(frameOf(element)).toBeNull();
-    expect(element.classList).not.toContain('overlay-scrollbar-host');
+    expect(element.classList).not.toContain('osb-host');
   });
 });

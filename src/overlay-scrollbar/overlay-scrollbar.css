@@ -13,7 +13,7 @@
 
 /* Outside the layer: whatever else styles the element's scrollbars, the native ones mustn't show under the bars.
    (scrollbar-width: none, important in the layer below, hides them everywhere else.) */
-.overlay-scrollbar-host::-webkit-scrollbar {
+.osb-host::-webkit-scrollbar {
   display: none;
 }
 
@@ -25,7 +25,7 @@
      the pointer, past this element's edges whenever the nested one is partly scrolled out of sight.
      The native scrollbars are hidden, the one thing here the page mustn't override: important, and in the first layer,
      this beats all the page's styles but an important inline one. */
-  .overlay-scrollbar-host {
+  .osb-host {
     position: relative;
     scrollbar-width: none !important;
   }
@@ -37,7 +37,7 @@
      Outside the element, the bars aren't part of its scrolling content, so no browser's bounce past the ends moves
      them. Hidden while the element is out of sight. Contained, so moving and resizing the thumbs never lays out the
      scrolling element: Safari clamps a keyboard scroll back into range whenever it does, which kills the rubber-band. */
-  .overlay-scrollbar-frame {
+  .osb-frame {
     --_osb-width: var(--osb-width, 6px);
     --_osb-expanded-width: var(--osb-expanded-width, 11px);
     --_osb-inset: var(--osb-inset, 3px);
@@ -65,13 +65,13 @@
   /* An element that's position: fixed isn't an anchor an absolutely positioned frame can use whenever their containing
      blocks differ, as they do inside any positioned ancestor, and the frame would scroll with the page if it could. A
      fixed frame has the same containing block as the element, its sibling. */
-  .overlay-scrollbar-fixed {
+  .osb-fixed {
     position: fixed;
   }
 
   /* The bar is the whole edge strip, inset included, so the edge of the box is hoverable */
   /* touch-action: a touch on the bar drags the thumb or pages, rather than panning the content (the opposite way) */
-  .overlay-scrollbar-bar {
+  .osb-bar {
     position: absolute;
     pointer-events: auto;
     touch-action: none;
@@ -83,74 +83,74 @@
   }
 
   /* Bars that stay showing leave room for each other in the corner, like classic scrollbars */
-  .overlay-scrollbar-always {
+  .osb-always {
     --_osb-corner: var(--osb-corner, calc(var(--_osb-expanded-width) + var(--_osb-inset)));
   }
 
   /* Where both show and overlap in the corner, the bar in use goes on top */
-  .overlay-scrollbar-front {
+  .osb-front {
     z-index: 1;
   }
 
-  /* Hidden when the element can't scroll that way; .overlay-scrollbar-visible is whether a scrollable bar is showing */
-  .overlay-scrollbar-bar[hidden] {
+  /* Hidden when the element can't scroll that way; .osb-visible is whether a scrollable bar is showing */
+  .osb-bar[hidden] {
     display: none;
   }
 
-  .overlay-scrollbar-visible {
+  .osb-visible {
     opacity: 1;
     transition: none;
   }
 
   /* Shown by the pointer coming onto the element (autoHide 'leave'), rather than by scrolling or hovering a bar */
-  .overlay-scrollbar-visible.overlay-scrollbar-fade-in {
+  .osb-visible.osb-fade-in {
     transition: opacity var(--osb-fade-in-duration, 0.2s) linear;
   }
 
   /* The track: only coloured while expanded */
-  .overlay-scrollbar-bar::before {
+  .osb-bar::before {
     content: '';
     position: absolute;
     border-radius: var(--_osb-radius);
   }
 
-  .overlay-scrollbar-expanded::before {
+  .osb-expanded::before {
     background-color: var(--osb-track-color, light-dark(rgb(0 0 0 / 0.047), rgb(255 255 255 / 0.047)));
   }
 
-  .overlay-scrollbar-thumb {
+  .osb-thumb {
     position: absolute;
     border-radius: var(--_osb-radius);
     background-color: var(--osb-thumb-color, light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.5)));
   }
 
-  .overlay-scrollbar-thumb:hover,
-  .overlay-scrollbar-dragging > .overlay-scrollbar-thumb {
+  .osb-thumb:hover,
+  .osb-dragging > .osb-thumb {
     background-color: var(--osb-thumb-hover-color, light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6)));
   }
 
   /* Physical sides, whatever the page's writing mode: the vertical bar on the right (the left in RTL, with
-     .overlay-scrollbar-bar-y-left), the horizontal bar at the bottom. Each thumb starts where its content starts: on
-     the right with .overlay-scrollbar-reverse-x (RTL, vertical-rl), at the bottom with .overlay-scrollbar-reverse-y
+     .osb-bar-y-left), the horizontal bar at the bottom. Each thumb starts where its content starts: on
+     the right with .osb-reverse-x (RTL, vertical-rl), at the bottom with .osb-reverse-y
      (vertical lines that run upwards). See utilities/scroll-axes.ts. */
-  .overlay-scrollbar-bar-y {
+  .osb-bar-y {
     top: var(--_osb-inset);
     bottom: var(--_osb-inset);
     right: 0;
     width: calc(var(--_osb-expanded-width) + var(--_osb-inset));
   }
 
-  .overlay-scrollbar-bar-y-left > .overlay-scrollbar-bar-y {
+  .osb-bar-y-left > .osb-bar-y {
     right: auto;
     left: 0;
   }
 
-  .overlay-scrollbar-both > .overlay-scrollbar-bar-y {
+  .osb-both > .osb-bar-y {
     bottom: calc(var(--_osb-inset) + var(--_osb-corner));
   }
 
   /* The track grows with the thumb, from the same fixed outer edge */
-  .overlay-scrollbar-bar-y::before {
+  .osb-bar-y::before {
     top: 0;
     bottom: 0;
     right: var(--_osb-inset);
@@ -158,11 +158,11 @@
     transition: width var(--_osb-expand);
   }
 
-  .overlay-scrollbar-bar-y.overlay-scrollbar-expanded::before {
+  .osb-bar-y.osb-expanded::before {
     width: var(--_osb-expanded-width);
   }
 
-  .overlay-scrollbar-bar-y > .overlay-scrollbar-thumb {
+  .osb-bar-y > .osb-thumb {
     top: 0;
     right: var(--_osb-inset);
     width: var(--_osb-width);
@@ -170,22 +170,22 @@
     transition: width var(--_osb-expand);
   }
 
-  .overlay-scrollbar-bar-y-left > .overlay-scrollbar-bar-y::before,
-  .overlay-scrollbar-bar-y-left > .overlay-scrollbar-bar-y > .overlay-scrollbar-thumb {
+  .osb-bar-y-left > .osb-bar-y::before,
+  .osb-bar-y-left > .osb-bar-y > .osb-thumb {
     right: auto;
     left: var(--_osb-inset);
   }
 
-  .overlay-scrollbar-reverse-y > .overlay-scrollbar-bar-y > .overlay-scrollbar-thumb {
+  .osb-reverse-y > .osb-bar-y > .osb-thumb {
     top: auto;
     bottom: 0;
   }
 
-  .overlay-scrollbar-bar-y.overlay-scrollbar-expanded > .overlay-scrollbar-thumb {
+  .osb-bar-y.osb-expanded > .osb-thumb {
     width: var(--_osb-expanded-width);
   }
 
-  .overlay-scrollbar-bar-x {
+  .osb-bar-x {
     bottom: 0;
     left: var(--_osb-inset);
     right: var(--_osb-inset);
@@ -193,16 +193,16 @@
   }
 
   /* The corner is on the vertical bar's side */
-  .overlay-scrollbar-both > .overlay-scrollbar-bar-x {
+  .osb-both > .osb-bar-x {
     right: calc(var(--_osb-inset) + var(--_osb-corner));
   }
 
-  .overlay-scrollbar-both.overlay-scrollbar-bar-y-left > .overlay-scrollbar-bar-x {
+  .osb-both.osb-bar-y-left > .osb-bar-x {
     right: var(--_osb-inset);
     left: calc(var(--_osb-inset) + var(--_osb-corner));
   }
 
-  .overlay-scrollbar-bar-x::before {
+  .osb-bar-x::before {
     left: 0;
     right: 0;
     bottom: var(--_osb-inset);
@@ -210,11 +210,11 @@
     transition: height var(--_osb-expand);
   }
 
-  .overlay-scrollbar-bar-x.overlay-scrollbar-expanded::before {
+  .osb-bar-x.osb-expanded::before {
     height: var(--_osb-expanded-width);
   }
 
-  .overlay-scrollbar-bar-x > .overlay-scrollbar-thumb {
+  .osb-bar-x > .osb-thumb {
     bottom: var(--_osb-inset);
     left: 0;
     width: var(--_osb-thumb-x);
@@ -222,58 +222,58 @@
     transition: height var(--_osb-expand);
   }
 
-  .overlay-scrollbar-reverse-x > .overlay-scrollbar-bar-x > .overlay-scrollbar-thumb {
+  .osb-reverse-x > .osb-bar-x > .osb-thumb {
     left: auto;
     right: 0;
   }
 
-  .overlay-scrollbar-bar-x.overlay-scrollbar-expanded > .overlay-scrollbar-thumb {
+  .osb-bar-x.osb-expanded > .osb-thumb {
     height: var(--_osb-expanded-width);
   }
 
   /* Windows High Contrast (forced colours) replaces the translucent colours with the page background, which would leave
      no scroll indicator at all, the native scrollbars being hidden: the bars use the system colours instead */
   @media (forced-colors: active) {
-    .overlay-scrollbar-thumb,
-    .overlay-scrollbar-expanded::before {
+    .osb-thumb,
+    .osb-expanded::before {
       forced-color-adjust: none;
     }
 
-    .overlay-scrollbar-thumb {
+    .osb-thumb {
       background-color: CanvasText;
     }
 
-    .overlay-scrollbar-thumb:hover,
-    .overlay-scrollbar-dragging > .overlay-scrollbar-thumb {
+    .osb-thumb:hover,
+    .osb-dragging > .osb-thumb {
       background-color: Highlight;
     }
 
-    .overlay-scrollbar-expanded::before {
+    .osb-expanded::before {
       background-color: Canvas;
       outline: 1px solid CanvasText;
     }
   }
 
   /* See utilities/without-transitions.ts */
-  .overlay-scrollbar-no-transition,
-  .overlay-scrollbar-no-transition::before,
-  .overlay-scrollbar-no-transition > .overlay-scrollbar-thumb {
+  .osb-no-transition,
+  .osb-no-transition::before,
+  .osb-no-transition > .osb-thumb {
     transition: none !important;
   }
 
   /* In Chromium the thumbs follow the element's named scroll timelines on the compositor; elsewhere the scroll listener
      moves them */
-  .overlay-scrollbar-scroll-timeline > .overlay-scrollbar-bar-x > .overlay-scrollbar-thumb {
-    animation: overlay-scrollbar-thumb-x linear both;
+  .osb-scroll-timeline > .osb-bar-x > .osb-thumb {
+    animation: osb-thumb-x linear both;
     animation-timeline: var(--_osb-timeline-x);
   }
 
-  .overlay-scrollbar-scroll-timeline > .overlay-scrollbar-bar-y > .overlay-scrollbar-thumb {
-    animation: overlay-scrollbar-thumb-y linear both;
+  .osb-scroll-timeline > .osb-bar-y > .osb-thumb {
+    animation: osb-thumb-y linear both;
     animation-timeline: var(--_osb-timeline-y);
   }
 
-  @keyframes overlay-scrollbar-thumb-x {
+  @keyframes osb-thumb-x {
     from {
       translate: 0 0;
     }
@@ -282,7 +282,7 @@
     }
   }
 
-  @keyframes overlay-scrollbar-thumb-y {
+  @keyframes osb-thumb-y {
     from {
       translate: 0 0;
     }

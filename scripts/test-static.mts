@@ -61,9 +61,7 @@ for (const [name, type, env] of browsers) {
   for (const [route, bars] of Object.entries(routes)) {
     await tab.goto(`${page}#/${route}`);
     await tab.waitForTimeout(500);
-    const drawn = await tab.evaluate(
-      () => document.querySelectorAll('main .overlay-scrollbar-frame:not(.demo *)').length
-    );
+    const drawn = await tab.evaluate(() => document.querySelectorAll('main .osb-frame:not(.demo *)').length);
     if (!(await tab.locator('main h1').count())) {
       fail(`#/${route} rendered nothing`);
     } else if (drawn !== bars) {
@@ -75,7 +73,7 @@ for (const [name, type, env] of browsers) {
   const appBars = await tab.evaluate(() =>
     ['main', '.nav-links'].filter(selector => {
       const next = document.querySelector(selector)?.nextElementSibling;
-      return next?.classList.contains('overlay-scrollbar-frame');
+      return next?.classList.contains('osb-frame');
     })
   );
   if (appBars.length !== 2) {
@@ -90,7 +88,7 @@ for (const [name, type, env] of browsers) {
       .locator('.list')
       .waitFor({ timeout: 5000 })
       .catch(() => undefined);
-    const demoBars = await demo.locator('.list + .overlay-scrollbar-frame').count();
+    const demoBars = await demo.locator('.list + .osb-frame').count();
     await demo
       .getByText('Add 10 items')
       .click({ timeout: 5000 })
@@ -110,7 +108,7 @@ for (const [name, type, env] of browsers) {
   await tab.goto(`${page}#/styling`);
   await tab.waitForTimeout(500);
   const thumb = await tab.evaluate(() => {
-    const element = document.querySelector('.layered + .overlay-scrollbar-frame .overlay-scrollbar-thumb');
+    const element = document.querySelector('.layered + .osb-frame .osb-thumb');
     return element && getComputedStyle(element).backgroundColor;
   });
   if (thumb !== 'rgb(94, 106, 210)') {
@@ -129,8 +127,8 @@ for (const [name, type, env] of browsers) {
       await new Promise(resolve => setTimeout(resolve, 200));
       return boxes
         .filter(box => {
-          const bar = box.nextElementSibling?.querySelector('.overlay-scrollbar-bar-y');
-          const thumb = bar?.querySelector('.overlay-scrollbar-thumb');
+          const bar = box.nextElementSibling?.querySelector('.osb-bar-y');
+          const thumb = bar?.querySelector('.osb-thumb');
           return !bar || !thumb || thumb.getBoundingClientRect().top - bar.getBoundingClientRect().top < 20;
         })
         .map(box => box.className);
@@ -145,7 +143,7 @@ for (const [name, type, env] of browsers) {
   // the backdrop, and its bars gone with it
   await tab.goto(`${page}#/dialog`);
   await tab.click('[data-action=open]');
-  const dialogBars = (): Promise<number> => tab.locator('dialog .overlay-scrollbar-frame').count();
+  const dialogBars = (): Promise<number> => tab.locator('dialog .osb-frame').count();
   const row = await tab.locator('dialog .box p').first().boundingBox();
   const box = await tab.locator('dialog').boundingBox();
   if (!row || !box || !(await dialogBars())) {
@@ -186,7 +184,7 @@ for (const [name, type, env] of browsers) {
   // A framework demo's thumbs follow the app's theme as it switches, though its wrapper doesn't measure them again: the
   // bars inherit the app's theme rather than copying it
   await tab.goto(`${page}#/react`);
-  const demoThumb = tab.locator('react-demo .list + .overlay-scrollbar-frame .overlay-scrollbar-thumb').first();
+  const demoThumb = tab.locator('react-demo .list + .osb-frame .osb-thumb').first();
   const thumbColor = (): Promise<string> => demoThumb.evaluate(element => getComputedStyle(element).backgroundColor);
   const demoBefore = await thumbColor();
   await tab.click('.theme-toggle');

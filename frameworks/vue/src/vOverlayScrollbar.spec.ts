@@ -32,7 +32,7 @@ describe('vOverlayScrollbar', () => {
   });
 
   it('draws the bars on the element once mounted', () => {
-    expect(frame()?.classList).toContain('overlay-scrollbar-frame');
+    expect(frame()?.classList).toContain('osb-frame');
   });
 
   it("keeps the same bars when the component updates but the options don't change", async () => {
@@ -56,15 +56,15 @@ describe('vOverlayScrollbar', () => {
   it('draws them again when the options change', async () => {
     options.value = { force: true, autoHide: false };
     await nextTick();
-    expect(container.querySelectorAll('.overlay-scrollbar-frame')).toHaveLength(1);
-    expect(frame()?.classList).toContain('overlay-scrollbar-always');
+    expect(container.querySelectorAll('.osb-frame')).toHaveLength(1);
+    expect(frame()?.classList).toContain('osb-always');
   });
 
   it('removes the bars when unmounted', () => {
     const element = list();
     app.unmount();
-    expect(element.classList).not.toContain('overlay-scrollbar-host');
-    expect(container.querySelector('.overlay-scrollbar-frame')).toBeNull();
+    expect(element.classList).not.toContain('osb-host');
+    expect(container.querySelector('.osb-frame')).toBeNull();
     // Mounted again for afterEach to unmount
     app = createApp({ render: () => null });
     app.mount(container);

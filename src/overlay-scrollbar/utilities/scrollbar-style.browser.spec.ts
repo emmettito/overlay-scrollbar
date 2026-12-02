@@ -76,7 +76,7 @@ describe('scrollbar style detection', () => {
     expect(host.nextElementSibling).toBeNull();
 
     finePointer.set(true);
-    expect(host.nextElementSibling?.classList).toContain('overlay-scrollbar-frame');
+    expect(host.nextElementSibling?.classList).toContain('osb-frame');
     finePointer.set(false);
     expect(host.nextElementSibling).toBeNull();
 

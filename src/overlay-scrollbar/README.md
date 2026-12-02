@@ -105,10 +105,10 @@ The default colours follow the element's `color-scheme`, so an element with `col
 }
 ```
 
-For anything else, style these classes: `.overlay-scrollbar-bar` (with `.overlay-scrollbar-bar-x`/`-y`, `.overlay-scrollbar-visible` and `.overlay-scrollbar-expanded`), its `::before` (the track), and `.overlay-scrollbar-thumb`. Other `overlay-scrollbar-` classes are internal and may change. The bars are drawn in a frame inserted right after the element, so reach them with `+`:
+For anything else, style these classes: `.osb-bar` (with `.osb-bar-x`/`-y`, `.osb-visible` and `.osb-expanded`), its `::before` (the track), and `.osb-thumb`. Other `osb-` classes are internal and may change. The bars are drawn in a frame inserted right after the element, so reach them with `+`:
 
 ```css
-.dark-panel + .overlay-scrollbar-frame .overlay-scrollbar-thumb {
+.dark-panel + .osb-frame .osb-thumb {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
 }
 ```

@@ -105,8 +105,8 @@ export function drawOverlayScrollbarFrame(
 ): OverlayScrollbarRef {
   const name = nextFrameName();
   const frame = document.createElement('div');
-  frame.className = 'overlay-scrollbar-frame';
-  frame.classList.toggle('overlay-scrollbar-always', !options.autoHide);
+  frame.className = 'osb-frame';
+  frame.classList.toggle('osb-always', !options.autoHide);
   frame.setAttribute('aria-hidden', 'true');
   frame.style.setProperty('position-anchor', name);
   // What the last measurement read. Copied out of the computed style, which is live: reading it after another
@@ -152,7 +152,7 @@ export function drawOverlayScrollbarFrame(
   const parent = host.parentElement;
   const timelines = thumbsUseScrollTimeline() && parent ? [`${name}-x`, `${name}-y`] : [];
   if (timelines.length) {
-    frame.classList.add('overlay-scrollbar-scroll-timeline');
+    frame.classList.add('osb-scroll-timeline');
     frame.style.setProperty('--_osb-timeline-x', timelines[0]);
     frame.style.setProperty('--_osb-timeline-y', timelines[1]);
   }
@@ -197,7 +197,7 @@ export function drawOverlayScrollbarFrame(
       addNames(parent.style, 'timeline-scope', timelineScope, timelines);
     }
   };
-  host.classList.add('overlay-scrollbar-host');
+  host.classList.add('osb-host');
   host.after(frame);
 
   // Sets a custom property on the frame, or removes it for an empty value
@@ -254,9 +254,9 @@ export function drawOverlayScrollbarFrame(
       // works while no stacking context (e.g. a transform or z-index) sits between the nested scroller and its parent.
       depth = 0;
       for (
-        let ancestor = host.parentElement?.closest('.overlay-scrollbar-host');
+        let ancestor = host.parentElement?.closest('.osb-host');
         ancestor;
-        ancestor = ancestor.parentElement?.closest('.overlay-scrollbar-host')
+        ancestor = ancestor.parentElement?.closest('.osb-host')
       ) {
         depth++;
       }
@@ -283,14 +283,14 @@ export function drawOverlayScrollbarFrame(
       if (frame.style.colorScheme !== ownColorScheme) {
         frame.style.colorScheme = ownColorScheme;
       }
-      frame.classList.toggle('overlay-scrollbar-fixed', fixed);
-      frame.classList.toggle('overlay-scrollbar-reverse-x', axes.reverseX);
-      frame.classList.toggle('overlay-scrollbar-reverse-y', axes.reverseY);
-      frame.classList.toggle('overlay-scrollbar-bar-y-left', axes.barYLeft);
+      frame.classList.toggle('osb-fixed', fixed);
+      frame.classList.toggle('osb-reverse-x', axes.reverseX);
+      frame.classList.toggle('osb-reverse-y', axes.reverseY);
+      frame.classList.toggle('osb-bar-y-left', axes.barYLeft);
       THEME_PROPERTIES.forEach((property, index) => setCustomProperty(property, theme[index]));
       barX.element.hidden = !(scrollsX && scrollWidth - clientWidth > 1);
       barY.element.hidden = !(scrollsY && scrollHeight - clientHeight > 1);
-      frame.classList.toggle('overlay-scrollbar-both', !barX.element.hidden && !barY.element.hidden);
+      frame.classList.toggle('osb-both', !barX.element.hidden && !barY.element.hidden);
       setCustomProperty('--_osb-depth', depth ? String(depth) : '');
       // Inline, style and colour too, so no page style (e.g. a reset's border: 0 solid, which makes it currentColor) can
       // paint it over the element's own. Compared with what was last set: the frame's style shortens four equal widths
@@ -453,7 +453,7 @@ export function drawOverlayScrollbarFrame(
   // go, only those are observed or let go, so a long list growing a row at a time stays cheap.
   const observed = new Set<Element>();
   const observe = (element: Element): void => {
-    if (!observed.has(element) && !element.classList.contains('overlay-scrollbar-frame')) {
+    if (!observed.has(element) && !element.classList.contains('osb-frame')) {
       observed.add(element);
       measureOnResize(element, measurement);
     }
@@ -509,7 +509,7 @@ export function drawOverlayScrollbarFrame(
       barY.destroy();
       unwatchDirection();
       frame.remove();
-      host.classList.remove('overlay-scrollbar-host');
+      host.classList.remove('osb-host');
       if (!named) {
         return;
       }
